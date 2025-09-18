@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ภาพรวมตลาดขายฝากอสังหาริมทรัพย์ในประเทศไทย</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Trustworthy Blue -->
+    <!-- Application Structure Plan: The SPA is designed as a top-to-bottom narrative journey to educate potential users (borrowers and investors) about "Kai Fak". The structure starts with a broad introduction (Hero), explains the concept ("What is Kai Fak?"), shows its benefits via comparison (Advantages), details the safe process (Process), presents market data (Market Overview), builds trust (Why Us?), and answers questions (FAQ). This linear, educational flow was chosen to build confidence and clarity for users who may be unfamiliar or wary of Kai Fak, guiding them from basic understanding to considering our platform as a trustworthy solution. -->
+    <!-- Visualization & Content Choices: 
+    - Report Info: Comparing Kai Fak vs. Mortgage vs. Personal Loan -> Goal: Compare -> Viz: Bar Chart -> Interaction: Hover tooltips for details -> Justification: Bar charts provide a clear, immediate visual comparison across multiple attributes (speed, credit impact), making it easy for users to see the unique positioning of Kai Fak. Library: Chart.js.
+    - Report Info: Steps in the legal Kai Fak process -> Goal: Organize -> Presentation: Vertical Timeline -> Interaction: Hover effects -> Justification: A timeline is the most intuitive method to display a sequential process, enhancing user understanding of the legal safeguards. Method: HTML/Tailwind.
+    - Report Info: Popular property types for Kai Fak -> Goal: Inform -> Viz: Doughnut Chart -> Interaction: Dropdown filter by region to update chart data -> Justification: A doughnut chart effectively shows the composition of the market (parts of a whole). The interactive filter adds depth, allowing users to explore regional differences. Library: Chart.js.
+    - Report Info: Common user questions -> Goal: Organize -> Presentation: Accordion List -> Interaction: Click to expand/collapse -> Justification: Accordions are a standard, space-saving UI pattern for FAQs, allowing users to easily find answers without overwhelming them with text. Method: Vanilla JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #FDFBF8;
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 600;
+            color: #1E3A8A;
+            line-height: 1.2;
+        }
+        .section-subtitle {
+            font-size: 1.125rem;
+            color: #4B5563;
+            max-width: 800px;
+            margin: 0.5rem auto 0;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .cta-button {
+            background-color: #2563EB;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        .cta-button:hover {
+            background-color: #1D4ED8;
+        }
+        .nav-link {
+            color: #1E3A8A;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-link:hover {
+            color: #2563EB;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-[#1E3A8A]">
+                ขายฝาก<span class="text-[#2563EB]">HUB</span>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#about" class="nav-link">ขายฝากคืออะไร</a>
+                <a href="#process" class="nav-link">ขั้นตอน</a>
+                <a href="#market" class="nav-link">ภาพรวมตลาด</a>
+                <a href="#faq" class="nav-link">คำถามที่พบบ่อย</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden text-2xl">☰</button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+             <a href="#about" class="block py-2 nav-link">ขายฝากคืออะไร</a>
+             <a href="#process" class="block py-2 nav-link">ขั้นตอน</a>
+             <a href="#market" class="block py-2 nav-link">ภาพรวมตลาด</a>
+             <a href="#faq" class="block py-2 nav-link">คำถามที่พบบ่อย</a>
+        </div>
+    </header>
+
+    <main>
+        <section id="hero" class="py-20 md:py-32">
+            <div class="container mx-auto text-center px-6">
+                <h1 class="text-4xl md:text-6xl font-bold text-[#1E3A8A] leading-tight">ศูนย์กลางบริการขายฝากบ้านและที่ดิน</h1>
+                <p class="mt-4 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+                    เชื่อมโยงผู้ขายฝากและนักลงทุนอย่างโปร่งใส ปลอดภัย ถูกต้องตามกฎหมายใหม่ ให้คุณเข้าถึงแหล่งเงินทุนและโอกาสการลงทุนที่ดีกว่า
+                </p>
+                <div class="mt-8 flex justify-center space-x-4">
+                    <a href="#contact" class="cta-button">ปรึกษาผู้เชี่ยวชาญ</a>
+                    <a href="#about" class="bg-transparent border-2 border-[#2563EB] text-[#2563EB] py-3 px-6 rounded-lg font-semibold transition hover:bg-[#2563EB] hover:text-white">เรียนรู้เพิ่มเติม</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="py-16 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">"ขายฝาก" คืออะไร?</h2>
+                <p class="section-subtitle">
+                    การขายฝากคือสัญญา "การซื้อขาย" รูปแบบหนึ่ง ซึ่งกรรมสิทธิ์ในทรัพย์สินจะโอนไปยังผู้รับซื้อฝากทันที แต่มีข้อตกลงว่าผู้ขายฝากสามารถ "ไถ่ถอน" ทรัพย์สินคืนได้ภายในระยะเวลาที่กำหนด เป็นทางเลือกในการเข้าถึงเงินทุนโดยใช้โฉนดที่ดินเป็นหลักทรัพย์ค้ำประกัน
+                </p>
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="card p-8">
+                        <div class="text-4xl mb-4">🏠</div>
+                        <h3 class="text-xl font-semibold text-[#1E3A8A] mb-2">สำหรับเจ้าของทรัพย์สิน</h3>
+                        <p class="text-gray-600">ทางเลือกสำหรับผู้ที่ต้องการเงินทุนหมุนเวียนระยะสั้น โดยใช้บ้าน ที่ดิน หรือคอนโดเป็นหลักทรัพย์ ได้รับอนุมัติรวดเร็วกว่าการขอสินเชื่อธนาคาร</p>
+                    </div>
+                    <div class="card p-8">
+                        <div class="text-4xl mb-4">💼</div>
+                        <h3 class="text-xl font-semibold text-[#1E3A8A] mb-2">สำหรับนักลงทุน</h3>
+                        <p class="text-gray-600">โอกาสการลงทุนที่ให้ผลตอบแทนสูงกว่าดอกเบี้ยเงินฝาก มีความเสี่ยงต่ำเนื่องจากมีอสังหาริมทรัพย์ค้ำประกันอย่างชัดเจนตามกฎหมาย</p>
+                    </div>
+                    <div class="card p-8">
+                        <div class="text-4xl mb-4">⚖️</div>
+                        <h3 class="text-xl font-semibold text-[#1E3A8A] mb-2">กฎหมายคุ้มครองฉบับใหม่</h3>
+                        <p class="text-gray-600">พ.ร.บ. คุ้มครองประชาชนฯ พ.ศ. 2562 ช่วยสร้างมาตรฐาน กำหนดอัตราดอกเบี้ยไม่เกิน 15% ต่อปี และให้ความเป็นธรรมแก่ทุกฝ่าย</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="comparison" class="py-16">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">เปรียบเทียบการเข้าถึงเงินทุน</h2>
+                <p class="section-subtitle">
+                    ทำความเข้าใจความแตกต่างที่สำคัญระหว่างการขายฝาก การจำนอง และสินเชื่อส่วนบุคคล เพื่อเลือกช่องทางที่เหมาะสมกับความต้องการของคุณมากที่สุด
+                </p>
+                <div class="mt-12">
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="process" class="py-16 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">ขั้นตอนการขายฝากที่โปร่งใส</h2>
+                <p class="section-subtitle">
+                    เราออกแบบกระบวนการที่ชัดเจนและตรงไปตรงมา 5 ขั้นตอน เพื่อให้คุณมั่นใจได้ว่าทุกการทำธุรกรรมจะปลอดภัยและเป็นไปตามข้อบังคับทางกฎหมาย
+                </p>
+                <div class="mt-16 max-w-3xl mx-auto">
+                    <div class="relative">
+                        <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 bg-blue-200" aria-hidden="true"></div>
+                        <div class="space-y-12">
+                            <div class="flex items-center w-full">
+                                <div class="w-1/2 flex justify-end pr-8">
+                                    <div class="text-right">
+                                        <h4 class="font-bold text-lg text-[#1E3A8A]">1. ยื่นคำขอและประเมินทรัพย์</h4>
+                                        <p class="text-gray-600 text-sm">ส่งเอกสารโฉนดและข้อมูลเบื้องต้น ทีมงานประเมินราคาและวงเงินที่เป็นไปได้</p>
+                                    </div>
+                                </div>
+                                <div class="relative">
+                                    <div class="h-10 w-10 bg-[#2563EB] rounded-full flex items-center justify-center text-white font-bold z-10">1</div>
+                                </div>
+                                <div class="w-1/2"></div>
+                            </div>
+
+                            <div class="flex items-center w-full">
+                                <div class="w-1/2"></div>
+                                <div class="relative">
+                                    <div class="h-10 w-10 bg-[#2563EB] rounded-full flex items-center justify-center text-white font-bold z-10">2</div>
+                                </div>
+                                <div class="w-1/2 flex justify-start pl-8">
+                                    <div class="text-left">
+                                        <h4 class="font-bold text-lg text-[#1E3A8A]">2. จับคู่กับนักลงทุน</h4>
+                                        <p class="text-gray-600 text-sm">แพลตฟอร์มของเราจะนำเสนอทรัพย์ของคุณให้กับนักลงทุนที่ผ่านการตรวจสอบแล้ว</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center w-full">
+                                <div class="w-1/2 flex justify-end pr-8">
+                                    <div class="text-right">
+                                        <h4 class="font-bold text-lg text-[#1E3A8A]">3. สรุปเงื่อนไขและข้อตกลง</h4>
+                                        <p class="text-gray-600 text-sm">ตกลงวงเงิน, ดอกเบี้ย (ไม่เกิน 15%/ปี), และระยะเวลาไถ่ถอน (สูงสุด 10 ปี)</p>
+                                    </div>
+                                </div>
+                                <div class="relative">
+                                    <div class="h-10 w-10 bg-[#2563EB] rounded-full flex items-center justify-center text-white font-bold z-10">3</div>
+                                </div>
+                                <div class="w-1/2"></div>
+                            </div>
+
+                            <div class="flex items-center w-full">
+                                <div class="w-1/2"></div>
+                                <div class="relative">
+                                    <div class="h-10 w-10 bg-[#2563EB] rounded-full flex items-center justify-center text-white font-bold z-10">4</div>
+                                </div>
+                                <div class="w-1/2 flex justify-start pl-8">
+                                    <div class="text-left">
+                                        <h4 class="font-bold text-lg text-[#1E3A8A]">4. ทำสัญญา ณ กรมที่ดิน</h4>
+                                        <p class="text-gray-600 text-sm">ผู้ขายฝากและผู้รับซื้อฝากทำสัญญาร่วมกันต่อหน้าเจ้าหน้าที่ รับเงินสดหรือเช็คทันที</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center w-full">
+                                <div class="w-1/2 flex justify-end pr-8">
+                                    <div class="text-right">
+                                        <h4 class="font-bold text-lg text-[#1E3A8A]">5. ไถ่ถอนทรัพย์สินคืน</h4>
+                                        <p class="text-gray-600 text-sm">ชำระคืนเงินต้นภายในกำหนดเวลาเพื่อรับกรรมสิทธิ์ในทรัพย์สินกลับคืนมา</p>
+                                    </div>
+                                </div>
+                                <div class="relative">
+                                    <div class="h-10 w-10 bg-green-500 rounded-full flex items-center justify-center text-white font-bold z-10">✓</div>
+                                </div>
+                                <div class="w-1/2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="market" class="py-16">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">ภาพรวมตลาดขายฝาก</h2>
+                <p class="section-subtitle">
+                    สำรวจข้อมูลเชิงลึกเกี่ยวกับประเภทของทรัพย์สินที่นิยมนำมาขายฝาก และแนวโน้มของตลาดในภูมิภาคต่างๆ เพื่อให้คุณเห็นโอกาสและตัดสินใจได้ดียิ่งขึ้น
+                </p>
+                <div class="mt-12 grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
+                    <div class="lg:col-span-3">
+                        <div class="flex justify-center mb-4">
+                            <select id="regionFilter" class="p-2 border rounded-md shadow-sm">
+                                <option value="all">ทั่วประเทศ</option>
+                                <option value="bkk">กรุงเทพและปริมณฑล</option>
+                                <option value="north">ภาคเหนือ</option>
+                                <option value="south">ภาคใต้</option>
+                                <option value="east">ภาคตะวันออก</option>
+                                <option value="ne">ภาคตะวันออกเฉียงเหนือ</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="propertyTypeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 text-left space-y-4">
+                        <div class="card p-6">
+                            <h4 class="font-semibold text-lg text-[#1E3A8A] mb-2">แนวโน้มตลาด</h4>
+                            <p class="text-gray-600">ตลาดขายฝากที่ถูกกฎหมายกำลังเติบโตอย่างต่อเนื่อง หลัง พ.ร.บ. ปี 2562 สร้างความเชื่อมั่นให้นักลงทุนและคุ้มครองผู้ขายฝากมากขึ้น</p>
+                        </div>
+                        <div class="card p-6">
+                            <h4 class="font-semibold text-lg text-[#1E3A8A] mb-2">ที่ดินเปล่ามาแรง</h4>
+                            <p class="text-gray-600">ที่ดินเปล่าเป็นทรัพย์สินที่ได้รับความนิยมสูงสุด เนื่องจากมีศักยภาพในการพัฒน และง่ายต่อการประเมินมูลค่า</p>
+                        </div>
+                        <div class="card p-6">
+                            <h4 class="font-semibold text-lg text-[#1E3A8A] mb-2">หัวเมืองใหญ่คือเป้าหมาย</h4>
+                            <p class="text-gray-600">ความต้องการขายฝากจะกระจุกตัวในกรุงเทพฯ และจังหวัดท่องเที่ยวสำคัญ ซึ่งมีสภาพคล่องของอสังหาริมทรัพย์สูง</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq" class="py-16 bg-white">
+            <div class="container mx-auto px-6 max-w-4xl">
+                <h2 class="section-title text-center">คำถามที่พบบ่อย</h2>
+                <div id="faq-container" class="mt-12 space-y-4">
+                    <div class="faq-item border-b">
+                        <button class="faq-question w-full text-left py-4 flex justify-between items-center">
+                            <span class="text-lg font-medium text-[#1E3A8A]">ถ้าไม่ไถ่ถอนตามกำหนดจะเกิดอะไรขึ้น?</span>
+                            <span class="faq-icon text-2xl text-[#2563EB] transform transition-transform">+</span>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="pt-2 pb-4 text-gray-600">ตามกฎหมาย กรรมสิทธิ์ในทรัพย์สินจะตกเป็นของผู้รับซื้อฝากโดยสมบูรณ์ อย่างไรก็ตาม กฎหมายใหม่กำหนดให้ผู้รับซื้อฝากต้องแจ้งเตือนผู้ขายฝากล่วงหน้าก่อนครบกำหนดไถ่ถอน</p>
+                        </div>
+                    </div>
+                    <div class="faq-item border-b">
+                        <button class="faq-question w-full text-left py-4 flex justify-between items-center">
+                            <span class="text-lg font-medium text-[#1E3A8A]">ดอกเบี้ยและค่าธรรมเนียมคิดอย่างไร?</span>
+                            <span class="faq-icon text-2xl text-[#2563EB] transform transition-transform">+</span>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="pt-2 pb-4 text-gray-600">ดอกเบี้ยจากการขายฝากถูกจำกัดไว้ไม่เกิน 15% ต่อปี (หรือ 1.25% ต่อเดือน) ส่วนค่าธรรมเนียมในการทำธุรกรรมที่กรมที่ดิน เช่น ค่าโอน, ภาษีธุรกิจเฉพาะ, และอากรแสตมป์ จะขึ้นอยู่กับการตกลงกันระหว่างสองฝ่าย ซึ่งควรระบุไว้ในสัญญาให้ชัดเจน</p>
+                        </div>
+                    </div>
+                    <div class="faq-item border-b">
+                        <button class="faq-question w-full text-left py-4 flex justify-between items-center">
+                            <span class="text-lg font-medium text-[#1E3A8A]">สามารถขยายระยะเวลาไถ่ถอนได้หรือไม่?</span>
+                            <span class="faq-icon text-2xl text-[#2563EB] transform transition-transform">+</span>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="pt-2 pb-4 text-gray-600">สามารถทำได้ หากผู้รับซื้อฝากยินยอม โดยต้องไปทำเรื่องจดทะเบียนขยายระยะเวลา ณ สำนักงานที่ดินก่อนสิ้นสุดสัญญาเดิม ระยะเวลาขายฝากรวมทั้งหมดต้องไม่เกิน 10 ปีตามที่กฎหมายกำหนด</p>
+                        </div>
+                    </div>
+                    <div class="faq-item border-b">
+                        <button class="faq-question w-full text-left py-4 flex justify-between items-center">
+                            <span class="text-lg font-medium text-[#1E3A8A]">ติดเครดิตบูโรสามารถทำขายฝากได้หรือไม่?</span>
+                            <span class="faq-icon text-2xl text-[#2563EB] transform transition-transform">+</span>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="pt-2 pb-4 text-gray-600">โดยทั่วไปสามารถทำได้ เนื่องจากการขายฝากจะพิจารณามูลค่าของทรัพย์สินเป็นหลัก ไม่ได้ตรวจสอบประวัติทางการเงินหรือเครดิตบูโรของผู้ขายฝาก ทำให้เป็นทางเลือกสำหรับผู้ที่ไม่สามารถเข้าถึงสินเชื่อจากสถาบันการเงินได้</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer id="contact" class="bg-[#1E3A8A] text-white">
+        <div class="container mx-auto px-6 py-12 text-center">
+            <h2 class="text-3xl font-bold">เริ่มต้นกับเราวันนี้</h2>
+            <p class="mt-4 max-w-2xl mx-auto">ไม่ว่าคุณจะเป็นเจ้าของทรัพย์สินที่มองหาเงินทุน หรือนักลงทุนที่ต้องการผลตอบแทนที่มั่นคง แพลตฟอร์มของเราพร้อมให้บริการ</p>
+            <div class="mt-8">
+                <a href="#" class="bg-white text-[#1E3A8A] py-3 px-8 rounded-lg font-semibold transition hover:bg-gray-200">ติดต่อเรา</a>
+            </div>
+            <div class="mt-12 border-t border-blue-800 pt-6 text-sm text-blue-200">
+                &copy; 2025 ขายฝากHUB ประเทศไทย. สงวนลิขสิทธิ์.
+            </div>
+        </div>
+    </footer>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+    const comparisonChart = new Chart(comparisonCtx, {
+        type: 'bar',
+        data: {
+            labels: ['ขายฝาก', 'จำนอง', 'สินเชื่อบุคคล'],
+            datasets: [
+                {
+                    label: 'ความเร็วในการอนุมัติ (สูง=เร็ว)',
+                    data: [9, 4, 6],
+                    backgroundColor: 'rgba(37, 99, 235, 0.6)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    borderWidth: 1
+                },
+                {
+                    label: 'วงเงินอนุมัติ (สูง=มาก)',
+                    data: [7, 8, 3],
+                    backgroundColor: 'rgba(29, 78, 216, 0.6)',
+                    borderColor: 'rgba(29, 78, 216, 1)',
+                    borderWidth: 1
+                },
+                {
+                    label: 'ความยุ่งยาก (ต่ำ=ง่าย)',
+                    data: [3, 8, 5],
+                    backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 10,
+                    ticks: {
+                        callback: function(value) {
+                            if (value === 0) return 'ต่ำ';
+                            if (value === 5) return 'ปานกลาง';
+                            if (value === 10) return 'สูง';
+                            return null;
+                        }
+                    }
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'ดัชนีเปรียบเทียบ (คะแนนเต็ม 10)',
+                    padding: { top: 10, bottom: 20 }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed.y !== null) {
+                                label += context.parsed.y + ' / 10';
+                            }
+                            return label;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    const propertyData = {
+        all: [45, 25, 20, 10],
+        bkk: [30, 35, 30, 5],
+        north: [55, 20, 15, 10],
+        south: [50, 25, 15, 10],
+        east: [40, 30, 20, 10],
+        ne: [60, 15, 15, 10]
+    };
+
+    const propertyCtx = document.getElementById('propertyTypeChart').getContext('2d');
+    const propertyTypeChart = new Chart(propertyCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['ที่ดินเปล่า', 'บ้านและทาวน์โฮม', 'คอนโดมิเนียม', 'อื่นๆ'],
+            datasets: [{
+                label: 'สัดส่วนทรัพย์สิน',
+                data: propertyData.all,
+                backgroundColor: [
+                    'rgba(37, 99, 235, 0.7)',
+                    'rgba(59, 130, 246, 0.7)',
+                    'rgba(96, 165, 250, 0.7)',
+                    'rgba(147, 197, 253, 0.7)'
+                ],
+                borderColor: '#FFFFFF',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'สัดส่วนประเภททรัพย์สินในการขายฝาก'
+                }
+            }
+        }
+    });
+
+    const regionFilter = document.getElementById('regionFilter');
+    regionFilter.addEventListener('change', (event) => {
+        const selectedRegion = event.target.value;
+        propertyTypeChart.data.datasets[0].data = propertyData[selectedRegion];
+        propertyTypeChart.update();
+    });
+
+    const faqContainer = document.getElementById('faq-container');
+    faqContainer.addEventListener('click', (e) => {
+        const questionButton = e.target.closest('.faq-question');
+        if (!questionButton) return;
+
+        const item = questionButton.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const icon = item.querySelector('.faq-icon');
+
+        const isOpening = answer.style.maxHeight === '0px' || !answer.style.maxHeight;
+
+        faqContainer.querySelectorAll('.faq-answer').forEach(ans => {
+            ans.style.maxHeight = '0px';
+        });
+        faqContainer.querySelectorAll('.faq-icon').forEach(icn => {
+            icn.textContent = '+';
+            icn.classList.remove('rotate-45');
+        });
+
+        if (isOpening) {
+            answer.style.maxHeight = answer.scrollHeight + 'px';
+            icon.textContent = '+';
+            icon.classList.add('rotate-45');
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>
